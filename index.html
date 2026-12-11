@@ -25,22 +25,20 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
+      height: 100%;
       background-color: var(--bg-page);
       color: var(--text-dark);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       overflow-x: hidden;
-      position: relative;
     }
 
     /* ================= CONTROL DE PANTALLAS ================= */
     .screen {
       display: none;
       flex-direction: column;
-      min-height: 100vh;
+      height: 100%;
+      min-height: 100dvh;
       width: 100%;
     }
 
@@ -53,7 +51,7 @@
       position: relative;
       z-index: 3;
       background: #FFFFFF;
-      height: 52px;
+      height: 50px;
       padding: 0 18px;
       display: flex;
       align-items: center;
@@ -85,7 +83,7 @@
       line-height: 1;
     }
 
-    /* ================= NUBES ANIMADAS MÁS RÁPIDAS ================= */
+    /* ================= NUBES ANIMADAS ================= */
     .sky-layer {
       position: fixed;
       inset: 0;
@@ -102,7 +100,6 @@
       animation: driftLeft linear infinite;
     }
 
-    /* Velocidad aumentada (entre 6s y 9.5s) */
     .cl-1 { width: 52px; top: 47%; animation-duration: 7.5s; animation-delay: -1.5s; }
     .cl-2 { width: 72px; top: 53%; animation-duration: 9.5s; animation-delay: -5s; }
     .cl-3 { width: 40px; top: 57%; animation-duration: 6.5s; animation-delay: -3s; }
@@ -123,13 +120,16 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: space-between;
       padding: 22px 20px 26px;
     }
 
+    /* Bloque superior: Hora + Fecha */
     .clock-wrapper {
       display: flex;
       flex-direction: column;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .clock-box {
@@ -146,20 +146,28 @@
     }
 
     .date-label {
-      margin-top: 11px;
+      margin-top: 10px;
       font-size: 14.5px;
       color: var(--text-muted);
       font-weight: 400;
     }
 
+    /* Contenedor central que mantiene la foto exactamente en medio */
+    .photo-center-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 0 22px;
+    }
+
     .photo-frame {
-      width: 152px;
-      height: 190px;
+      width: 150px;
+      height: 188px;
       border-radius: 50% / 43%;
       overflow: hidden;
       background-color: #FFFFFF;
-      margin-top: 26px;
-      margin-bottom: 42px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
       flex-shrink: 0;
     }
@@ -170,15 +178,16 @@
       object-fit: cover;
     }
 
+    /* Tarjeta blanca inferior */
     .bottom-card {
       width: 100%;
-      max-width: 365px;
+      max-width: 360px;
       background: #FFFFFF;
       border-radius: 22px;
       padding: 24px 18px 26px;
       text-align: center;
       box-shadow: 0 8px 28px rgba(25, 28, 45, 0.055);
-      margin-top: auto;
+      flex-shrink: 0;
     }
 
     .student-name {
@@ -233,7 +242,11 @@
       flex-shrink: 0;
     }
 
-    /* ================= PANTALLA 2: INTERFAZ DE EDICIÓN + RECORTADOR ================= */
+    /* ================= PANTALLA 2: INTERFAZ DE EDICIÓN ================= */
+    #screen-edit {
+      height: auto;
+    }
+
     .edit-main {
       position: relative;
       z-index: 2;
@@ -262,10 +275,9 @@
       border-bottom: 1px solid #EFEFF4;
     }
 
-    /* Marco interactivo de encuadre ovalado idéntico al carnet */
     .crop-viewport {
-      width: 152px;
-      height: 190px;
+      width: 150px;
+      height: 188px;
       border-radius: 50% / 43%;
       overflow: hidden;
       position: relative;
@@ -411,8 +423,10 @@
         <div class="date-label" id="live-date">Viernes, 11 Dic 2026</div>
       </div>
 
-      <div class="photo-frame">
-        <img id="display-photo" src="" alt="Foto" />
+      <div class="photo-center-area">
+        <div class="photo-frame">
+          <img id="display-photo" src="" alt="Foto" />
+        </div>
       </div>
 
       <section class="bottom-card">
@@ -519,9 +533,8 @@
 
     let data = JSON.parse(localStorage.getItem("tiu_local_profile")) || defaultData;
 
-    // Estado del recortador interactivo
-    const VIEW_W = 152;
-    const VIEW_H = 190;
+    const VIEW_W = 150;
+    const VIEW_H = 188;
     let cropImgObj = new Image();
     let baseScale = 1;
     let zoomFactor = 1;
@@ -577,7 +590,6 @@
       const cropImgEl = document.getElementById('crop-img');
       cropImgObj = new Image();
       cropImgObj.onload = function() {
-        // Escala mínima para cubrir todo el óvalo 152x190 sin bordes vacíos
         baseScale = Math.max(VIEW_W / cropImgObj.naturalWidth, VIEW_H / cropImgObj.naturalHeight);
         zoomFactor = 1;
         offsetX = 0;
@@ -608,7 +620,6 @@
       cropImgEl.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${totalScale})`;
     }
 
-    // Eventos táctiles y de ratón para arrastrar la imagen en el óvalo
     const viewport = document.getElementById('crop-viewport');
 
     viewport.addEventListener('pointerdown', (e) => {
@@ -661,13 +672,12 @@
       reader.readAsDataURL(file);
     }
 
-    // Exportar exactamente la porción visible dentro del óvalo en alta nitidez (3x)
     function exportCroppedPhoto() {
       if (!photoModified || !cropImgObj.naturalWidth) {
         return data.photo;
       }
 
-      const exportMultiplier = 3; // 456 x 570 px para máxima nitidez
+      const exportMultiplier = 3;
       const canvas = document.createElement('canvas');
       canvas.width = VIEW_W * exportMultiplier;
       canvas.height = VIEW_H * exportMultiplier;
