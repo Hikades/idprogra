@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TIU VIRTUAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --upc-red: #D61A21;
+      --bg-page: #F5F6FA;
+      --clock-box: #DFDCF9;
+      --cloud-fill: #CDC9F3;
+      --text-dark: #232428;
+      --text-muted: #686A73;
+      --accent-blue: #2563EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-dark);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ================= CONTROL DE PANTALLAS ================= */
+    .screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= BARRA SUPERIOR ================= */
+    header {
+      position: relative;
+      z-index: 3;
+      background: #FFFFFF;
+      height: 52px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      flex-shrink: 0;
+    }
+
+    .nav-arrow {
+      color: var(--upc-red);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    header h1 {
+      font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      color: #1F2024;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    /* ================= NUBES ANIMADAS MÁS RÁPIDAS ================= */
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cloud-svg {
+      position: absolute;
+      right: -120px;
+      fill: var(--cloud-fill);
+      opacity: 0.88;
+      animation: driftLeft linear infinite;
+    }
+
+    /* Velocidad aumentada (entre 6s y 9.5s) */
+    .cl-1 { width: 52px; top: 47%; animation-duration: 7.5s; animation-delay: -1.5s; }
+    .cl-2 { width: 72px; top: 53%; animation-duration: 9.5s; animation-delay: -5s; }
+    .cl-3 { width: 40px; top: 57%; animation-duration: 6.5s; animation-delay: -3s; }
+    .cl-4 { width: 32px; top: 55%; animation-duration: 6.0s; animation-delay: -0.8s; }
+    .cl-5 { width: 60px; top: 61%; animation-duration: 8.5s; animation-delay: -6.2s; }
+    .cl-6 { width: 44px; top: 50%; animation-duration: 7.2s; animation-delay: -4.1s; }
+
+    @keyframes driftLeft {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(-100vw - 150px)); }
+    }
+
+    /* ================= PANTALLA 1: CARNET TIU ================= */
+    .card-main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 20px 26px;
+    }
+
+    .clock-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .clock-box {
+      background-color: var(--clock-box);
+      padding: 8px 22px;
+      border-radius: 9px;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 29px;
+      font-weight: 400;
+      letter-spacing: -0.6px;
+      color: #18191C;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .date-label {
+      margin-top: 11px;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .photo-frame {
+      width: 152px;
+      height: 190px;
+      border-radius: 50% / 43%;
+      overflow: hidden;
+      background-color: #FFFFFF;
+      margin-top: 26px;
+      margin-bottom: 42px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+      flex-shrink: 0;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .bottom-card {
+      width: 100%;
+      max-width: 365px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 24px 18px 26px;
+      text-align: center;
+      box-shadow: 0 8px 28px rgba(25, 28, 45, 0.055);
+      margin-top: auto;
+    }
+
+    .student-name {
+      font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      color: var(--upc-red);
+      font-size: 29px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .meta-label {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 400;
+    }
+
+    .meta-value {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #242529;
+      margin-top: 3px;
+      letter-spacing: 0.1px;
+    }
+
+    .program-name {
+      margin-top: 17px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #28292E;
+      text-transform: uppercase;
+      letter-spacing: -0.1px;
+    }
+
+    .location-row {
+      margin-top: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 15px;
+      color: #5C5E67;
+      font-weight: 400;
+    }
+
+    .pin-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* ================= PANTALLA 2: INTERFAZ DE EDICIÓN + RECORTADOR ================= */
+    .edit-main {
+      position: relative;
+      z-index: 2;
+      padding: 20px;
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .edit-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 8px 28px rgba(25, 28, 45, 0.055);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .photo-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #EFEFF4;
+    }
+
+    /* Marco interactivo de encuadre ovalado idéntico al carnet */
+    .crop-viewport {
+      width: 152px;
+      height: 190px;
+      border-radius: 50% / 43%;
+      overflow: hidden;
+      position: relative;
+      background: #E5E7EB;
+      border: 2.5px solid var(--accent-blue);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14);
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .crop-viewport:active {
+      cursor: grabbing;
+    }
+
+    .crop-viewport img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: center center;
+      pointer-events: none;
+      max-width: none;
+    }
+
+    .crop-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .zoom-control {
+      width: 100%;
+      max-width: 220px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .zoom-control input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-blue);
+    }
+
+    .upload-btn {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field-group input {
+      padding: 11px 13px;
+      border: 1.5px solid #E2E4EC;
+      border-radius: 11px;
+      font-size: 14.5px;
+      color: var(--text-dark);
+      outline: none;
+    }
+
+    .field-group input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-back {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: #EFEFF4;
+      color: var(--text-dark);
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      flex: 2;
+      background: var(--upc-red);
+      color: #FFFFFF;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== INTERFAZ 1: CARNET ==================== -->
+  <div id="screen-card" class="screen active">
+    <div class="sky-layer" aria-hidden="true">
+      <svg class="cloud-svg cl-1" viewBox="0 0 100 36"><path d="M12,36 H88 A10,10 0 0,0 88,16 A14,14 0 0,0 64,10 A18,18 0 0,0 32,12 A12,12 0 0,0 12,36 Z"/></svg>
+      <svg class="cloud-svg cl-2" viewBox="0 0 100 36"><path d="M12,36 H88 A10,10 0 0,0 88,16 A14,14 0 0,0 64,10 A18,18 0 0,0 32,12 A12,12 0 0,0 12,36 Z"/></svg>
+      <svg class="cloud-svg cl-3" viewBox="0 0 100 36"><path d="M12,36 H88 A10,10 0 0,0 88,16 A14,14 0 0,0 64,10 A18,18 0 0,0 32,12 A12,12 0 0,0 12,36 Z"/></svg>
+      <svg class="cloud-svg cl-4" viewBox="0 0 100 36"><path d="M12,36 H88 A10,10 0 0,0 88,16 A14,14 0 0,0 64,10 A18,18 0 0,0 32,12 A12,12 0 0,0 12,36 Z"/></svg>
+      <svg class="cloud-svg cl-5" viewBox="0 0 100 36"><path d="M12,36 H88 A10,10 0 0,0 88,16 A14,14 0 0,0 64,10 A18,18 0 0,0 32,12 A12,12 0 0,0 12,36 Z"/></svg>
+      <svg class="cloud-svg cl-6" viewBox="0 0 100 36"><path d="M12,36 H88 A10,10 0 0,0 88,16 A14,14 0 0,0 64,10 A18,18 0 0,0 32,12 A12,12 0 0,0 12,36 Z"/></svg>
+    </div>
+
+    <header>
+      <a href="#editar" class="nav-arrow" aria-label="Configurar">
+        <svg width="11" height="18" viewBox="0 0 11 18" fill="none">
+          <path d="M9.5 1.5L2 9L9.5 16.5" stroke="#D61A21" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <h1 id="header-title">TIU VIRTUAL</h1>
+    </header>
+
+    <main class="card-main">
+      <div class="clock-wrapper">
+        <div class="clock-box" id="live-clock">13:39:23</div>
+        <div class="date-label" id="live-date">Viernes, 11 Dic 2026</div>
+      </div>
+
+      <div class="photo-frame">
+        <img id="display-photo" src="" alt="Foto" />
+      </div>
+
+      <section class="bottom-card">
+        <h2 class="student-name" id="display-name">JAIR JOSEPH N*** F***</h2>
+
+        <div class="meta-label">Código de alumno:</div>
+        <div class="meta-value" id="display-code">20251F208</div>
+
+        <div class="meta-label">ID Banner:</div>
+        <div class="meta-value" id="display-banner">N05066438</div>
+
+        <div class="program-name" id="display-program">ING. SISTEMAS DE INFORMACIÓN</div>
+
+        <div class="location-row">
+          <svg class="pin-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="6" fill="#E11D48"/>
+            <circle cx="10" cy="6.5" r="1.8" fill="#FDA4AF"/>
+            <rect x="11" y="13.5" width="2" height="8.5" rx="1" fill="#9CA3AF"/>
+          </svg>
+          <span id="display-place">Campus Monterrico</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== INTERFAZ 2: EDITOR ==================== -->
+  <div id="screen-edit" class="screen">
+    <header>
+      <a href="#carnet" class="nav-arrow" aria-label="Volver">
+        <svg width="11" height="18" viewBox="0 0 11 18" fill="none">
+          <path d="M9.5 1.5L2 9L9.5 16.5" stroke="#D61A21" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <h1>EDITAR IDENTIFICADOR</h1>
+    </header>
+
+    <main class="edit-main">
+      <div class="edit-card">
+        <div class="photo-section">
+          <div class="crop-viewport" id="crop-viewport">
+            <img id="crop-img" src="" alt="Encuadre" />
+          </div>
+          <span class="crop-hint">Arrastra la foto para centrarla en el óvalo</span>
+
+          <div class="zoom-control">
+            <span>Zoom</span>
+            <input type="range" id="zoom-slider" min="1" max="3" step="0.02" value="1" oninput="updateCropTransform()" />
+          </div>
+
+          <label for="file-photo" class="upload-btn">Seleccionar foto de galería</label>
+          <input type="file" id="file-photo" accept="image/*" onchange="onFileChange(event)" />
+        </div>
+
+        <div class="field-group">
+          <label>Título superior</label>
+          <input type="text" id="inp-header" placeholder="TIU VIRTUAL" />
+        </div>
+
+        <div class="field-group">
+          <label>Nombre completo / mostrado</label>
+          <input type="text" id="inp-name" placeholder="JAIR JOSEPH N*** F***" />
+        </div>
+
+        <div class="field-group">
+          <label>Código de alumno</label>
+          <input type="text" id="inp-code" placeholder="20251F208" />
+        </div>
+
+        <div class="field-group">
+          <label>ID Banner / Código interno</label>
+          <input type="text" id="inp-banner" placeholder="N05066438" />
+        </div>
+
+        <div class="field-group">
+          <label>Carrera / Área</label>
+          <input type="text" id="inp-program" placeholder="ING. SISTEMAS DE INFORMACIÓN" />
+        </div>
+
+        <div class="field-group">
+          <label>Lugar o Grupo al que pertenece</label>
+          <input type="text" id="inp-place" placeholder="Grupo Programación UPC" />
+        </div>
+
+        <div class="actions">
+          <a href="#carnet" class="btn-back">Volver</a>
+          <button class="btn-save" onclick="saveAndGo()">Guardar cambios</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_PHOTO = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='380' viewBox='0 0 300 380'><rect width='300' height='380' fill='%23E5E7EB'/><circle cx='150' cy='135' r='55' fill='%239CA3AF'/><path d='M65 340 C65 255, 235 255, 235 340 Z' fill='%239CA3AF'/></svg>";
+
+    const defaultData = {
+      header: "TIU VIRTUAL",
+      name: "JAIR JOSEPH N*** F***",
+      code: "20251F208",
+      banner: "N05066438",
+      program: "ING. SISTEMAS DE INFORMACIÓN",
+      place: "Campus Monterrico",
+      photo: DEFAULT_PHOTO
+    };
+
+    let data = JSON.parse(localStorage.getItem("tiu_local_profile")) || defaultData;
+
+    // Estado del recortador interactivo
+    const VIEW_W = 152;
+    const VIEW_H = 190;
+    let cropImgObj = new Image();
+    let baseScale = 1;
+    let zoomFactor = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let photoModified = false;
+
+    function handleRoute() {
+      const hash = window.location.hash;
+      const screenCard = document.getElementById('screen-card');
+      const screenEdit = document.getElementById('screen-edit');
+
+      if (hash === '#editar') {
+        populateEditor();
+        screenCard.classList.remove('active');
+        screenEdit.classList.add('active');
+        window.scrollTo(0, 0);
+      } else {
+        renderCard();
+        screenEdit.classList.remove('active');
+        screenCard.classList.add('active');
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function updateTime() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('live-clock').textContent = `${hh}:${mm}:${ss}`;
+
+      const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      document.getElementById('live-date').textContent =
+        `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function renderCard() {
+      document.getElementById('header-title').textContent = data.header;
+      document.getElementById('display-name').textContent = data.name;
+      document.getElementById('display-code').textContent = data.code;
+      document.getElementById('display-banner').textContent = data.banner;
+      document.getElementById('display-program').textContent = data.program;
+      document.getElementById('display-place').textContent = data.place;
+      document.getElementById('display-photo').src = data.photo || DEFAULT_PHOTO;
+    }
+
+    function initCropperWithSrc(src) {
+      const cropImgEl = document.getElementById('crop-img');
+      cropImgObj = new Image();
+      cropImgObj.onload = function() {
+        // Escala mínima para cubrir todo el óvalo 152x190 sin bordes vacíos
+        baseScale = Math.max(VIEW_W / cropImgObj.naturalWidth, VIEW_H / cropImgObj.naturalHeight);
+        zoomFactor = 1;
+        offsetX = 0;
+        offsetY = 0;
+        document.getElementById('zoom-slider').value = 1;
+        cropImgEl.src = src;
+        updateCropTransform();
+      };
+      cropImgObj.src = src;
+    }
+
+    function clampOffsets() {
+      if (!cropImgObj.naturalWidth) return;
+      const totalScale = baseScale * zoomFactor;
+      const renderedW = cropImgObj.naturalWidth * totalScale;
+      const renderedH = cropImgObj.naturalHeight * totalScale;
+      const maxX = Math.max(0, (renderedW - VIEW_W) / 2);
+      const maxY = Math.max(0, (renderedH - VIEW_H) / 2);
+      offsetX = Math.min(maxX, Math.max(-maxX, offsetX));
+      offsetY = Math.min(maxY, Math.max(-maxY, offsetY));
+    }
+
+    function updateCropTransform() {
+      zoomFactor = parseFloat(document.getElementById('zoom-slider').value) || 1;
+      clampOffsets();
+      const totalScale = baseScale * zoomFactor;
+      const cropImgEl = document.getElementById('crop-img');
+      cropImgEl.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${totalScale})`;
+    }
+
+    // Eventos táctiles y de ratón para arrastrar la imagen en el óvalo
+    const viewport = document.getElementById('crop-viewport');
+
+    viewport.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragStartX = e.clientX - offsetX;
+      dragStartY = e.clientY - offsetY;
+      viewport.setPointerCapture(e.pointerId);
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      photoModified = true;
+      offsetX = e.clientX - dragStartX;
+      offsetY = e.clientY - dragStartY;
+      updateCropTransform();
+    });
+
+    viewport.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('pointercancel', () => {
+      isDragging = false;
+    });
+
+    document.getElementById('zoom-slider').addEventListener('input', () => {
+      photoModified = true;
+    });
+
+    function populateEditor() {
+      document.getElementById('inp-header').value = data.header;
+      document.getElementById('inp-name').value = data.name;
+      document.getElementById('inp-code').value = data.code;
+      document.getElementById('inp-banner').value = data.banner;
+      document.getElementById('inp-program').value = data.program;
+      document.getElementById('inp-place').value = data.place;
+      photoModified = false;
+      initCropperWithSrc(data.photo || DEFAULT_PHOTO);
+    }
+
+    function onFileChange(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        photoModified = true;
+        initCropperWithSrc(e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Exportar exactamente la porción visible dentro del óvalo en alta nitidez (3x)
+    function exportCroppedPhoto() {
+      if (!photoModified || !cropImgObj.naturalWidth) {
+        return data.photo;
+      }
+
+      const exportMultiplier = 3; // 456 x 570 px para máxima nitidez
+      const canvas = document.createElement('canvas');
+      canvas.width = VIEW_W * exportMultiplier;
+      canvas.height = VIEW_H * exportMultiplier;
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const totalScale = baseScale * zoomFactor * exportMultiplier;
+      const drawW = cropImgObj.naturalWidth * totalScale;
+      const drawH = cropImgObj.naturalHeight * totalScale;
+      const drawX = (canvas.width - drawW) / 2 + (offsetX * exportMultiplier);
+      const drawY = (canvas.height - drawH) / 2 + (offsetY * exportMultiplier);
+
+      ctx.drawImage(cropImgObj, drawX, drawY, drawW, drawH);
+      return canvas.toDataURL('image/jpeg', 0.9);
+    }
+
+    function saveAndGo() {
+      const finalPhoto = exportCroppedPhoto();
+
+      data = {
+        header: document.getElementById('inp-header').value.trim() || "TIU VIRTUAL",
+        name: document.getElementById('inp-name').value.trim() || "JAIR JOSEPH N*** F***",
+        code: document.getElementById('inp-code').value.trim() || "20251F208",
+        banner: document.getElementById('inp-banner').value.trim() || "N05066438",
+        program: document.getElementById('inp-program').value.trim() || "ING. SISTEMAS DE INFORMACIÓN",
+        place: document.getElementById('inp-place').value.trim() || "Campus Monterrico",
+        photo: finalPhoto
+      };
+
+      localStorage.setItem("tiu_local_profile", JSON.stringify(data));
+      window.location.hash = "#carnet";
+    }
+
+    window.addEventListener('hashchange', handleRoute);
+    updateTime();
+    setInterval(updateTime, 1000);
+    handleRoute();
+  </script>
+</body>
+</html>
